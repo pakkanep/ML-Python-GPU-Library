@@ -4,6 +4,9 @@ import time
 from build import ml_gpu_library as gpulib
 
 if __name__ == "__main__":
+    print(gpulib.test())
+    print(gpulib.backend())
+
     A = np.random.rand(4000, 4000).astype(np.float32)
     B = np.random.rand(4000, 4000).astype(np.float32)
 

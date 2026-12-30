@@ -18,6 +18,21 @@ find_package(nanobind CONFIG REQUIRED)
 # Build the module
 nanobind_add_module(ml_gpu_library binding.cpp)
 
+# CPU backend
+target_sources(ml_gpu_library PRIVATE
+    cpu/matrix.cpp
+)
+
+target_include_directories(ml_gpu_library PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpu
+)
+
+set_source_files_properties(cpu/matrix.cpp PROPERTIES
+    COMPILE_OPTIONS "-O3;-mavx2;-mfma;-mavx512f"
+)
+
+message(STATUS "CPU backend: ON")
+
 #CUDA
 include(CheckLanguage)
 check_language(CUDA)

@@ -7,11 +7,13 @@
 #include <memory>
 
 #include "backend.h"
+#include "matrix.h"
+
 
 namespace nb = nanobind;
 using Mat = nb::ndarray<float, nb::numpy, nb::ndim<2>, nb::c_contig, nb::device::cpu>;
 
-enum class Backend {None, CUDA, OpenCL};
+enum class Backend {None, CUDA, OpenCL, CPU};
 static Backend g_backend = Backend::None;
 
 static Backend detect_backend()
@@ -28,7 +30,7 @@ static Backend detect_backend()
         return Backend::OpenCL;
     }
 #endif
-    return Backend::None;
+    return Backend::CPU;
 }
 
 static nb::ndarray<nb::numpy, float, nb::ndim<2>> matmul(Mat A, Mat B)
@@ -60,9 +62,12 @@ static nb::ndarray<nb::numpy, float, nb::ndim<2>> matmul(Mat A, Mat B)
             case Backend::OpenCL:
                 // opencl_matmul( A.data(), B.data(), C.get(), int(M), int(N), int(K) );
                 opencl_matmul( A.data(), B.data(), C.get(), int(M), int(N), int(K) );
-
                 break;
 #endif
+            case Backend::CPU:
+                throw std::runtime_error("CPU matmul still incomplete");
+                break;
+
             default:
                 throw std::runtime_error("matmul: no GPU backend available");
         }
@@ -90,11 +95,17 @@ NB_MODULE(ml_gpu_library, m)
         {
             case Backend::CUDA:   return "cuda";
             case Backend::OpenCL: return "opencl";
+            case Backend::CPU:    return "CPU";
             default:              return "none";
         }
     });
 
     m.def("test", []() { return "success"; });
+
+    // m.def("set_backend", []()
+    // {
+    //     g_backend = Backend::CPU; 
+    // });
 }
 
 // NB_MODULE(ml_gpu_library, m)
